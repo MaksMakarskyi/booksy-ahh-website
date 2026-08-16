@@ -13,6 +13,7 @@ import {
 import { HardwareFormDialog } from "@/components/admin/hardware-form-dialog";
 import { useApi } from "@/components/auth-provider";
 import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog";
+import { DeviceDetailsDialog } from "@/components/device-details-dialog";
 import { StatusBadge } from "@/components/status-badge";
 import { SortableHead, TableToolbar } from "@/components/table-controls";
 import { TableEmptyRow, TableLoadingRow } from "@/components/table-states";
@@ -55,6 +56,7 @@ export function HardwareSection() {
   const [editing, setEditing] = useState<Hardware | "new" | null>(null);
   const [deleting, setDeleting] = useState<Hardware | null>(null);
   const [pending, setPending] = useState<number | null>(null);
+  const [details, setDetails] = useState<Hardware | null>(null);
 
   async function toggleRepair(item: Hardware) {
     setPending(item.id);
@@ -154,7 +156,15 @@ export function HardwareSection() {
 
             {controls.rows.map((item) => (
               <TableRow key={item.id}>
-                <TableCell className="font-medium">{item.name}</TableCell>
+                <TableCell className="font-medium">
+                  <Button
+                    variant="link"
+                    className="h-auto p-0"
+                    onClick={() => setDetails(item)}
+                  >
+                    {item.name}
+                  </Button>
+                </TableCell>
                 <TableCell>{item.brand}</TableCell>
                 <TableCell>{formatDate(item.purchase_date)}</TableCell>
                 <TableCell>
@@ -232,6 +242,13 @@ export function HardwareSection() {
           </TableBody>
         </Table>
       </CardContent>
+
+      {details && (
+        <DeviceDetailsDialog
+          device={details}
+          onOpenChange={() => setDetails(null)}
+        />
+      )}
 
       {editing && (
         <HardwareFormDialog

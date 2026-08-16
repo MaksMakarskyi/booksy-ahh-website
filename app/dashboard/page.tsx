@@ -4,6 +4,7 @@ import { useState } from "react";
 import { PackageSearchIcon } from "lucide-react";
 
 import { useApi } from "@/components/auth-provider";
+import { DeviceDetailsDialog } from "@/components/device-details-dialog";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { SortableHead, TableToolbar } from "@/components/table-controls";
@@ -33,6 +34,7 @@ export default function HardwareListPage() {
   const hardware = useResource(api.listHardware);
   const controls = useTableControls(hardware.data ?? [], hardwareFields);
   const [renting, setRenting] = useState<number | null>(null);
+  const [details, setDetails] = useState<Hardware | null>(null);
 
   async function rent(item: Hardware) {
     setRenting(item.id);
@@ -107,7 +109,15 @@ export default function HardwareListPage() {
 
               {controls.rows.map((item) => (
                 <TableRow key={item.id}>
-                  <TableCell className="font-medium">{item.name}</TableCell>
+                  <TableCell className="font-medium">
+                    <Button
+                      variant="link"
+                      className="h-auto p-0"
+                      onClick={() => setDetails(item)}
+                    >
+                      {item.name}
+                    </Button>
+                  </TableCell>
                   <TableCell>{item.brand}</TableCell>
                   <TableCell>{formatDate(item.purchase_date)}</TableCell>
                   <TableCell>
@@ -131,6 +141,13 @@ export default function HardwareListPage() {
           </Table>
         </CardContent>
       </Card>
+
+      {details && (
+        <DeviceDetailsDialog
+          device={details}
+          onOpenChange={() => setDetails(null)}
+        />
+      )}
     </>
   );
 }

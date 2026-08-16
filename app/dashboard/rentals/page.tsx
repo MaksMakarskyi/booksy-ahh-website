@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ClockIcon } from "lucide-react";
 
 import { useApi } from "@/components/auth-provider";
+import { DeviceDetailsDialog } from "@/components/device-details-dialog";
 import { PageHeader } from "@/components/page-header";
 import { SortableHead, TableToolbar } from "@/components/table-controls";
 import { TableEmptyRow, TableLoadingRow } from "@/components/table-states";
@@ -35,6 +36,7 @@ export default function RentalsPage() {
   );
   const controls = useTableControls(active, rentalFields);
   const [returning, setReturning] = useState<number | null>(null);
+  const [details, setDetails] = useState<Rental | null>(null);
 
   async function returnRental(rental: Rental) {
     setReturning(rental.id);
@@ -104,7 +106,15 @@ export default function RentalsPage() {
 
               {controls.rows.map((rental) => (
                 <TableRow key={rental.id}>
-                  <TableCell className="font-medium">{rental.name}</TableCell>
+                  <TableCell className="font-medium">
+                    <Button
+                      variant="link"
+                      className="h-auto p-0"
+                      onClick={() => setDetails(rental)}
+                    >
+                      {rental.name}
+                    </Button>
+                  </TableCell>
                   <TableCell>{rental.brand}</TableCell>
                   <TableCell>{formatDate(rental.rented_at)}</TableCell>
                   <TableCell className="text-right">
@@ -126,6 +136,13 @@ export default function RentalsPage() {
           </Table>
         </CardContent>
       </Card>
+
+      {details && (
+        <DeviceDetailsDialog
+          device={details}
+          onOpenChange={() => setDetails(null)}
+        />
+      )}
     </>
   );
 }
