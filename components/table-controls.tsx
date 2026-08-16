@@ -53,7 +53,11 @@ export function TableToolbar<T>({
 }: ToolbarProps<T>) {
   const brandItems = {
     [ANY]: "All brands",
-    ...Object.fromEntries(controls.brands.map((brand) => [brand, brand])),
+    ...Object.fromEntries(
+      controls.brands
+        .filter((v): v is string => !!v)
+        .map((brand) => [brand, brand]),
+    ),
   };
 
   return (
