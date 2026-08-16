@@ -51,8 +51,8 @@ export function HardwareFormDialog({ hardware, onOpenChange, onSaved }: Props) {
     const input = {
       name: name.trim(),
       brand: brand.trim(),
-      description: description.trim() || null,
-      purchase_date: purchaseDate || null,
+      description: description.trim(),
+      purchase_date: purchaseDate,
     };
 
     try {

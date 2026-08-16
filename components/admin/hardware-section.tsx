@@ -252,7 +252,6 @@ export function HardwareSection() {
               cannot be undone. Type the device name to confirm.
             </>
           }
-          confirmLabel="Device name"
           confirmValue={deleting.name}
           onConfirm={() => remove(deleting)}
         />

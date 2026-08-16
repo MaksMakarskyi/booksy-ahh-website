@@ -27,3 +27,7 @@ During the development process, I would love you to follow this list of instruct
 
 
 And now I would like you to sketch the first version of the app for these requirements and the requirements mentioned in the file.
+
+---
+
+After some usage, I have noticed an issue: when I try to delete the user and type the email with Chrome autocomplete, it also autocompletes the search by name or email input field in the accounts table.  Could you fix that, and also I would prefer to have the log out button show up in a drop-down menu when I click on the user block in the sidebar. Everything else seems to be perfect and well done, so make sure to touch only the things I have highlighted.

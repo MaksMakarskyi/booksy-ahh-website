@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CheckIcon, CopyIcon } from "lucide-react";
 
 import {
   AlertDialog,
@@ -12,16 +13,18 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
+import { Field, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Item, ItemActions, ItemContent } from "@/components/ui/item";
 import { Spinner } from "@/components/ui/spinner";
+import { toast } from "@/components/ui/toast";
 
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
   description: React.ReactNode;
-  confirmLabel: string;
   confirmValue: string;
   onConfirm: () => Promise<void>;
 };
@@ -31,16 +34,31 @@ export function ConfirmDeleteDialog({
   onOpenChange,
   title,
   description,
-  confirmLabel,
   confirmValue,
   onConfirm,
 }: Props) {
   const [typed, setTyped] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   function close(next: boolean) {
     setTyped("");
+    setCopied(false);
     onOpenChange(next);
+  }
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(confirmValue);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.add({
+        title: "Could not copy",
+        description: "Select the text above and copy it manually.",
+        type: "error",
+      });
+    }
   }
 
   const matches = typed === confirmValue;
@@ -70,15 +88,35 @@ export function ConfirmDeleteDialog({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
 
-        {/* The form owns the field, so browser autofill cannot spill into
-            inputs elsewhere on the page. */}
         <form autoComplete="off" onSubmit={onSubmit}>
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="confirm-value">{confirmLabel}</FieldLabel>
+              <Item
+                variant="muted"
+                size="xs"
+                className="flex-nowrap px-2 py-0.5"
+              >
+                <ItemContent className="min-w-0">
+                  <code className="block overflow-x-auto text-sm whitespace-nowrap select-all">
+                    {confirmValue}
+                  </code>
+                </ItemContent>
+                <ItemActions>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={copied ? "Copied" : "Copy"}
+                    onClick={copy}
+                  >
+                    {copied ? <CheckIcon /> : <CopyIcon />}
+                  </Button>
+                </ItemActions>
+              </Item>
               <Input
                 id="confirm-value"
                 name="confirm-value"
+                aria-label="Confirmation text"
                 value={typed}
                 onChange={(event) => setTyped(event.target.value)}
                 placeholder={confirmValue}

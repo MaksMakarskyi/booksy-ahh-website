@@ -181,7 +181,6 @@ export function UsersSection() {
               email address to confirm.
             </>
           }
-          confirmLabel="Email address"
           confirmValue={deleting.email}
           onConfirm={() => remove(deleting)}
         />

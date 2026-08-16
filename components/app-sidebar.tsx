@@ -64,7 +64,7 @@ export function AppSidebar() {
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu className="space-y-px">
               {links
                 .filter((link) => !link.adminOnly || user?.role === "admin")
                 .map((link) => (
