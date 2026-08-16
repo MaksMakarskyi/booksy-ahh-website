@@ -23,6 +23,10 @@ import {
 } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
 import { useResource } from "@/hooks/use-resource";
+import {
+  resolveSearchResults,
+  useSemanticSearch,
+} from "@/hooks/use-semantic-search";
 import { useTableControls } from "@/hooks/use-table-controls";
 import { errorMessage } from "@/lib/api";
 import { formatDate } from "@/lib/format";
@@ -32,7 +36,12 @@ import type { Hardware } from "@/lib/types";
 export default function HardwareListPage() {
   const api = useApi();
   const hardware = useResource(api.listHardware);
-  const controls = useTableControls(hardware.data ?? [], hardwareFields);
+  const search = useSemanticSearch();
+  const controls = useTableControls(
+    resolveSearchResults(search.results, hardware.data),
+    hardwareFields,
+    { sortable: !search.active },
+  );
   const [renting, setRenting] = useState<number | null>(null);
   const [details, setDetails] = useState<Hardware | null>(null);
 
@@ -71,11 +80,19 @@ export default function HardwareListPage() {
         </Alert>
       )}
 
+      {search.error && (
+        <Alert variant="destructive">
+          <AlertTitle>Search failed</AlertTitle>
+          <AlertDescription>{search.error}</AlertDescription>
+        </Alert>
+      )}
+
       <Card>
         <CardContent className="flex flex-col gap-4">
           <TableToolbar
             controls={controls}
             dateLabel="Purchase date"
+            search={search}
             withStatus
           />
 

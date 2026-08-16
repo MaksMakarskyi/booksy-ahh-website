@@ -42,6 +42,10 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useResource } from "@/hooks/use-resource";
+import {
+  resolveSearchResults,
+  useSemanticSearch,
+} from "@/hooks/use-semantic-search";
 import { useTableControls } from "@/hooks/use-table-controls";
 import { errorMessage } from "@/lib/api";
 import { formatDate } from "@/lib/format";
@@ -51,7 +55,12 @@ import type { Hardware } from "@/lib/types";
 export function HardwareSection() {
   const api = useApi();
   const hardware = useResource(api.listHardware);
-  const controls = useTableControls(hardware.data ?? [], hardwareFields);
+  const search = useSemanticSearch();
+  const controls = useTableControls(
+    resolveSearchResults(search.results, hardware.data),
+    hardwareFields,
+    { sortable: !search.active },
+  );
 
   const [editing, setEditing] = useState<Hardware | "new" | null>(null);
   const [deleting, setDeleting] = useState<Hardware | null>(null);
@@ -120,9 +129,17 @@ export function HardwareSection() {
           </Alert>
         )}
 
+        {search.error && (
+          <Alert variant="destructive">
+            <AlertTitle>Search failed</AlertTitle>
+            <AlertDescription>{search.error}</AlertDescription>
+          </Alert>
+        )}
+
         <TableToolbar
           controls={controls}
           dateLabel="Purchase date"
+          search={search}
           withStatus
         />
 

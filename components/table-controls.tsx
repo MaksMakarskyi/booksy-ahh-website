@@ -6,6 +6,7 @@ import {
   CalendarIcon,
   ChevronsUpDownIcon,
   SearchIcon,
+  SparklesIcon,
   XIcon,
 } from "lucide-react";
 
@@ -30,7 +31,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Spinner } from "@/components/ui/spinner";
 import { TableHead } from "@/components/ui/table";
+import {
+  MAX_QUERY_LENGTH,
+  type SemanticSearch,
+} from "@/hooks/use-semantic-search";
 import {
   ANY,
   type SortKey,
@@ -44,12 +50,15 @@ type ToolbarProps<T> = {
   controls: TableControls<T>;
   dateLabel: string;
   withStatus?: boolean;
+  /** When given, the AI search box replaces the plain text filter. */
+  search?: SemanticSearch;
 };
 
 export function TableToolbar<T>({
   controls,
   dateLabel,
   withStatus = false,
+  search,
 }: ToolbarProps<T>) {
   const brandItems = {
     [ANY]: "All brands",
@@ -62,16 +71,33 @@ export function TableToolbar<T>({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <InputGroup className="w-full sm:max-w-xs">
-        <InputGroupAddon>
-          <SearchIcon />
-        </InputGroupAddon>
-        <InputGroupInput
-          placeholder="Search by name or brand"
-          value={controls.search}
-          onChange={(event) => controls.setSearch(event.target.value)}
-        />
-      </InputGroup>
+      {search ? (
+        <InputGroup className="w-full sm:max-w-sm">
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+          <InputGroupInput
+            placeholder="Ask AI — describe what you need"
+            maxLength={MAX_QUERY_LENGTH}
+            value={search.query}
+            onChange={(event) => search.setQuery(event.target.value)}
+          />
+          <InputGroupAddon align="inline-end">
+            {search.searching ? <Spinner /> : <SparklesIcon />}
+          </InputGroupAddon>
+        </InputGroup>
+      ) : (
+        <InputGroup className="w-full sm:max-w-xs">
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+          <InputGroupInput
+            placeholder="Search by name or brand"
+            value={controls.search}
+            onChange={(event) => controls.setSearch(event.target.value)}
+          />
+        </InputGroup>
+      )}
 
       <Select
         items={brandItems}
@@ -115,8 +141,14 @@ export function TableToolbar<T>({
 
       <DateRangeFilter controls={controls} label={dateLabel} />
 
-      {controls.filtered && (
-        <Button variant="ghost" onClick={controls.reset}>
+      {(controls.filtered || search?.query) && (
+        <Button
+          variant="ghost"
+          onClick={() => {
+            controls.reset();
+            search?.setQuery("");
+          }}
+        >
           <XIcon data-icon="inline-start" />
           Clear
         </Button>
@@ -178,6 +210,10 @@ export function SortableHead<T>({
   sortKey: SortKey;
   children: React.ReactNode;
 }) {
+  if (!controls.sortable) {
+    return <TableHead>{children}</TableHead>;
+  }
+
   const active = controls.sortKey === sortKey;
   const Icon = !active
     ? ChevronsUpDownIcon

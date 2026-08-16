@@ -16,6 +16,8 @@ export type RowFields = {
 export function useTableControls<T>(
   rows: T[],
   fieldsOf: (row: T) => RowFields,
+  /** Off while AI results are on screen: their relevance order is the point. */
+  { sortable = true }: { sortable?: boolean } = {},
 ) {
   const [search, setSearch] = useState("");
   const [brand, setBrand] = useState(ANY);
@@ -27,32 +29,35 @@ export function useTableControls<T>(
 
   const brands = [...new Set(rows.map((row) => fieldsOf(row).brand))].sort();
   const term = search.trim().toLowerCase();
+  const activeSortKey = sortable ? sortKey : null;
 
-  const visible = rows
-    .filter((row) => {
-      const fields = fieldsOf(row);
-      const day = fields.date?.slice(0, 10) ?? "";
+  const visible = rows.filter((row) => {
+    const fields = fieldsOf(row);
+    const day = fields.date?.slice(0, 10) ?? "";
 
-      return (
-        (term === "" ||
-          fields.name.toLowerCase().includes(term) ||
-          fields.brand.toLowerCase().includes(term)) &&
-        (brand === ANY || fields.brand === brand) &&
-        (status === ANY || fields.status === status) &&
-        (from === "" || (day !== "" && day >= from)) &&
-        (to === "" || (day !== "" && day <= to))
-      );
-    })
-    .sort((left, right) => {
+    return (
+      (term === "" ||
+        fields.name.toLowerCase().includes(term) ||
+        fields.brand.toLowerCase().includes(term)) &&
+      (brand === ANY || fields.brand === brand) &&
+      (status === ANY || fields.status === status) &&
+      (from === "" || (day !== "" && day >= from)) &&
+      (to === "" || (day !== "" && day <= to))
+    );
+  });
+
+  if (activeSortKey) {
+    visible.sort((left, right) => {
       const a = fieldsOf(left);
       const b = fieldsOf(right);
       const order =
-        sortKey === "date"
+        activeSortKey === "date"
           ? (a.date ?? "").localeCompare(b.date ?? "")
-          : a[sortKey].localeCompare(b[sortKey]);
+          : a[activeSortKey].localeCompare(b[activeSortKey]);
 
       return descending ? -order : order;
     });
+  }
 
   function toggleSort(key: SortKey) {
     setDescending(key === sortKey ? !descending : false);
@@ -86,7 +91,8 @@ export function useTableControls<T>(
     setFrom,
     to,
     setTo,
-    sortKey,
+    sortable,
+    sortKey: activeSortKey,
     descending,
     toggleSort,
     reset,

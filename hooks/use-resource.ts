@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 
 import { errorMessage } from "@/lib/api";
 
-/** `load` must be referentially stable — pass a method of the memoized API client. */
 export function useResource<T>(load: () => Promise<T>) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);

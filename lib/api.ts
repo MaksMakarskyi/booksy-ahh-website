@@ -81,6 +81,10 @@ export function createApiClient(
       }),
 
     listHardware: () => request<Hardware[]>("/hardware"),
+    searchHardware: (query: string) =>
+      request<Hardware[]>(
+        `/hardware/search?query=${encodeURIComponent(query)}`,
+      ),
     createHardware: (input: HardwareInput) =>
       request<Hardware>("/hardware", { method: "POST", body: input }),
     updateHardware: (id: number, input: HardwareInput) =>
