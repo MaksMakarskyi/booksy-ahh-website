@@ -1,3 +1,15 @@
+# Prompt Trail
+
+The prompts that shaped the website, in the order they were sent.
+
+**Tool:** Claude Code (Opus 5) · **Sessions:** 16–17 August 2026
+
+The first prompt carries the whole specification — screens, roles, session handling, table behaviour and the house rules for the code — because the API already existed and the app could be described in full before a line was written. Everything after it is a correction or an addition, which is why the entries get shorter.
+
+Prompts are verbatim, including typos. The architecture of the system, and the prompts that shaped it, are in the [backend PROMPTS.md](https://github.com/MaksMakarskyi/booksy-ahh-api/blob/main/PROMPTS.md).
+
+---
+
 Hi, I am building a web app that meets the requirements of the following task. I have already built and deployed the backend, which is a Go app located at ./backend/go-api relative to the root folder of this chat. I decided to implement the frontend part with the React/Next.js stack. You have the initial setup of the frontend in the ./frontend/website directory. I want you to examine the Go API, along with the route design, methods, and request and response objects, so you have it in your memory, since it is crucial for implementing the frontend part. Also, I have Figma designs. I am not sure that you will be able to load the design, but I will leave the links here (I will also attach the screenshots):
 
 * https://www.figma.com/make/8BSOI3Fq0ov1KYAho1rPbH/Login-and-Dashboard-Wireframes?p=f&fullscreen=1
@@ -31,3 +43,11 @@ And now I would like you to sketch the first version of the app for these requir
 ---
 
 After some usage, I have noticed an issue: when I try to delete the user and type the email with Chrome autocomplete, it also autocompletes the search by name or email input field in the accounts table.  Could you fix that, and also I would prefer to have the log out button show up in a drop-down menu when I click on the user block in the sidebar. Everything else seems to be perfect and well done, so make sure to touch only the things I have highlighted.
+
+---
+
+To improve the UX, could you please tweak the delete dialogs in a way that a user has an opportunity to copy the text they need to paste into the input field to approve the delete operation. I would like the text to have a distinguishable background and a small copy button to the right of it.
+
+---
+
+I have introduced an AI semantic search feature that can be accessed by calling the /hardware/search?query=... endpoint. It returns the top 5 hardware pieces closest to the query in meaning. What I want you to do is to reimplement the search in two tables: the hardware list and the hardware list on the admin portal. Keep the search in the My rentals table the same. Now, when a user types something into the search bar, you should add a simple debounce function that starts a search after a one-second pause from the user during typing. When you get the results back, you show only them in the table. All other filters and sorts must still be applied to the table. So the algorithm is query -> filter results -> sort results -> display. Also, it would be nice if you could add a little AI icon in the search bar and change the placeholder to something like "Ask AI" or "Describe what you're looking for to AI".
